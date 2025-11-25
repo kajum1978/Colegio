@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Juego de Animales con Voz</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eaf6f6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    color: #008a8a;
+  }
+  .card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 500px;
+    padding: 20px;
+    margin: 10px 0;
+    text-align: center;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  button.option {
+    background: #f0f8f8;
+    border: 2px solid #008a8a;
+    border-radius: 5px;
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button.option:hover {
+    background: #c2f0f0;
+  }
+  .correct {
+    background: #a8e6a1 !important;
+  }
+  .wrong {
+    background: #f9b3b3 !important;
+  }
+  #next {
+    background: #008a8a;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  #score {
+    font-size: 20px;
+    color: #004c4c;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Juego de Animales</h1>
+<div id="quiz" class="card"></div>
+<div id="score"></div>
+<button id="next" onclick="nextQuestion()">Siguiente</button>
+
+<script>
+const questions = [
+  {q:"¿Qué animales nacen del vientre de la madre?", o:["Vivíparos","Ovíparos","Anfibios"], a:0},
+  {q:"¿Qué animales nacen de huevos?", o:["Vivíparos","Ovíparos","Mamíferos"], a:1},
+  {q:"¿Qué comen los animales carnívoros?", o:["Carne","Plantas","Todo"], a:0},
+  {q:"¿Qué animales tienen columna vertebral?", o:["Vertebrados","Invertebrados","Anfibios"], a:0},
+  {q:"¿Qué animales no tienen huesos?", o:["Vertebrados","Invertebrados","Mamíferos"], a:1},
+  {q:"La vaca es...", o:["Vivípara","Ovípara","Omnívora"], a:0},
+  {q:"La gallina es...", o:["Vivípara","Ovípara","Carnívora"], a:1},
+  {q:"El león es...", o:["Herbívoro","Carnívoro","Omnívoro"], a:1},
+  {q:"El ser humano es...", o:["Omnívoro","Vivíparo","Herbívoro"], a:0},
+  {q:"¿Qué animal puede vivir en agua y tierra?", o:["Anfibio","Reptil","Ave"], a:0},
+  {q:"La rana es un...", o:["Anfibio","Pez","Reptil"], a:0},
+  {q:"Los insectos son...", o:["Vertebrados","Invertebrados","Vivíparos"], a:1},
+  {q:"El pez es...", o:["Vertebrado","Invertebrado","Anfibio"], a:0},
+  {q:"Los anfibios ponen...", o:["Huevos","Crías vivas","Leche"], a:0},
+  {q:"La araña es un...", o:["Vertebrado","Invertebrado","Anfibio"], a:1},
+  {q:"Los mamíferos alimentan a sus crías con...", o:["Leche","Huevos","Plantas"], a:0},
+  {q:"Los mamíferos son...", o:["Ovíparos","Vivíparos","Anfibios"], a:1},
+  {q:"El delfín es...", o:["Pez","Mamífero","Reptil"], a:1},
+  {q:"El cocodrilo es...", o:["Ave","Reptil","Anfibio"], a:1},
+  {q:"La mariposa es...", o:["Vertebrado","Invertebrado","Mamífero"], a:1},
+  {q:"El perro es...", o:["Mamífero","Reptil","Ave"], a:0},
+  {q:"El pato es...", o:["Ovíparo","Vivíparo","Mamífero"], a:0},
+  {q:"Los vertebrados tienen...", o:["Huesos","Alas","Pico"], a:0},
+  {q:"Los invertebrados no tienen...", o:["Huesos","Pelo","Plumas"], a:0},
+  {q:"Los anfibios son...", o:["Ovíparos","Vivíparos","Herbívoros"], a:0},
+  {q:"El tiburón puede ser...", o:["Solo ovíparo","Vivíparo o ovíparo","Solo vivíparo"], a:1},
+  {q:"Los leones son...", o:["Omnívoros","Herbívoros","Carnívoros"], a:2},
+  {q:"El conejo es...", o:["Herbívoro","Carnívoro","Omnívoro"], a:0},
+  {q:"Los insectos tienen...", o:["Columna vertebral","Patas","Espinas dorsales"], a:1},
+  {q:"Los peces viven en...", o:["El agua","La tierra","El aire"], a:0},
+  {q:"¿Qué cubre la piel de los mamíferos?", o:["Plumas","Pelo","Escamas"], a:1},
+  {q:"¿Cuántas orejas suelen tener los mamíferos?", o:["Dos","Cuatro","Una"], a:0},
+  {q:"¿Cómo respiran los mamíferos?", o:["Por branquias","Por pulmones","Por la piel"], a:1},
+  {q:"¿Cómo nacen los mamíferos?", o:["Ovíparos","Vivíparos","Metamorfosis"], a:1},
+  {q:"¿Qué mamíferos tienen colmillos y garras?", o:["Carnívoros","Primates","Anfibios"], a:0},
+  {q:"¿Qué grupo incluye cabras y ciervos?", o:["Primates","Pezuñas","Aves"], a:1},
+  {q:"¿A qué grupo pertenecen personas y monos?", o:["Primates","Reptiles","Anfibios"], a:0},
+  {q:"¿Qué mamífero tiene alas?", o:["Murciélago","Gorila","Delfín"], a:0},
+  {q:"¿Cómo respiran delfines y ballenas?", o:["Por la piel","Por branquias","Por pulmones"], a:2},
+  {q:"¿Cómo nacen las aves?", o:["Vivíparas","Ovíparas","Metamorfosis"], a:1},
+  {q:"¿Qué cubre el cuerpo de las aves?", o:["Escamas","Plumas","Pelo"], a:1},
+  {q:"¿Qué tienen las aves en lugar de dientes?", o:["Pico","Mandíbulas","Garras"], a:0},
+  {q:"¿Cómo respiran las aves?", o:["Branquias","Pulmones","Por la piel"], a:1},
+  {q:"¿Qué aves no vuelan?", o:["Rapaces","Corredoras","Anades"], a:1},
+  {q:"¿Qué aves tienen membranas en los pies para nadar?", o:["Ánades","Rapaces","Corredoras"], a:0},
+  {q:"¿Qué aves son carnívoras con garras fuertes?", o:["Pájaros","Rapaces","Corredoras"], a:1},
+  {q:"¿Cuál es el grupo más numeroso de aves?", o:["Pájaros","Rapaces","Anades"], a:0},
+  {q:"¿Qué cubre la piel de los reptiles?", o:["Plumas","Pelo","Escamas"], a:2},
+  {q:"¿Cómo respiran los reptiles?", o:["Pulmones","Branquias","Piel"], a:0},
+  {q:"¿Cómo se reproducen los reptiles?", o:["Ovíparos","Vivíparos","Metamorfosis"], a:0},
+  {q:"¿Qué reptil puede ser acuático o terrestre?", o:["Tortuga","Serpiente","Lagarto"], a:0},
+  {q:"¿Qué reptiles reptan y pueden trepar?", o:["Lagartos","Serpientes","Tortugas"], a:1},
+  {q:"¿Qué reptiles son grandes carnívoros acuáticos?", o:["Cocodrilos","Serpientes","Lagartos"], a:0},
+  {q:"¿Qué piel tienen los anfibios?", o:["Plumas","Pelo","Desnuda"], a:2},
+  {q:"¿Cómo respiran los anfibios adultos?", o:["Branquias","Pulmones","Pico"], a:1},
+  {q:"¿Cómo nacen los anfibios?", o:["Vivíparos","Ovíparos","Por gemación"], a:1},
+  {q:"¿Cómo se llaman las crías de anfibios?", o:["Orugas","Alevines","Renacuajos"], a:2},
+  {q:"¿Cómo se llama el cambio de renacuajo a adulto?", o:["Mutación","Metamorfosis","Evolución"], a:1},
+  {q:"¿Qué anfibios no tienen cola?", o:["Ranas","Tritones","Salamandras"], a:0},
+  {q:"¿Qué anfibios tienen cola?", o:["Ranas","Salamandras","Sapos"], a:1},
+  {q:"¿Qué cubre el cuerpo de los peces?", o:["Plumas","Escamas","Pelo"], a:1},
+  {q:"¿Cómo respiran los peces?", o:["Pulmones","Branquias","Piel"], a:1},
+  {q:"¿Cómo se llaman las crías de peces?", o:["Polluelos","Renacuajos","Alevines"], a:2},
+  {q:"¿Cuál es el grupo más común de peces?", o:["Óseos","Cartilaginosos","Anfibios"], a:0},
+  {q:"¿Qué peces tienen el cuerpo de cartílago?", o:["Tiburones","Sardinas","Atunes"], a:0},
+  {q:"¿Cómo es el cuerpo de los insectos?", o:["Segmentado","Liso","Cubierto de plumas"], a:0},
+  {q:"¿Cuántas patas tienen los insectos generalmente?", o:["Ocho","Seis","Cuatro"], a:1},
+  {q:"¿Cómo nacen los insectos?", o:["Vivíparos","Ovíparos","Por semillas"], a:1},
+  {q:"¿Cómo se llama la larva de una mariposa?", o:["Oruga","Alevín","Renacuajo"], a:0},
+  {q:"¿Qué proceso transforma larva en adulto?", o:["Fotosíntesis","Metamorfosis","Digestión"], a:1},
+  {q:"¿A qué grupo pertenecen los insectos?", o:["Moluscos","Artrópodos","Reptiles"], a:1},
+  {q:"¿Qué insecto tiene cuatro alas iguales?", o:["Mosquito","Mariposa","Mosca"], a:1},
+  {q:"¿Qué insectos tienen dos alas para volar y dos para equilibrio?", o:["Escarabajos","Moscas","Mariposas"], a:1},
+  {q:"¿Qué insectos tienen dos alas duras que protegen otras dos?", o:["Escarabajos","Moscas","Mariposas"], a:0},
+  {q:"¿Qué suelen tener los moluscos?", o:["Pelo","Concha","Plumas"], a:1},
+  {q:"¿Qué molusco tiene concha interna?", o:["Calamar","Caracol","Pulpo"], a:0},
+  {q:"¿Qué moluscos tienen tentáculos con ventosas?", o:["Bivalvos","Gasterópodos","Cefalópodos"], a:2},
+  {q:"¿Dónde viven los moluscos?", o:["En el aire","En el agua","En árboles"], a:1},
+  {q:"¿Cómo nacen los moluscos?", o:["Vivíparos","Ovíparos","Por esporas"], a:1},
+  {q:"¿Qué son los bivalvos?", o:["Animales con dos conchas","Animales con ocho patas","Animales sin concha"], a:0},
+  {q:"¿Qué molusco se protege dentro de una concha?", o:["Gasterópodo","Cefalópodo","Bivalvo"], a:0},
+  {q:"¿Qué cefalópodo no tiene concha?", o:["Caracol","Pulpo","Vieira"], a:1},
+  {q:"¿Qué mamíferos se alimentan de leche?", o:["Los adultos","Las crías","Solo los carnívoros"], a:1},
+  {q:"¿Qué aves cantan frecuentemente?", o:["Pájaros","Rapaces","Corredoras"], a:0},
+  {q:"¿Qué reptiles pueden nadar, reptar y trepar?", o:["Cocodrilos","Serpientes","Tortugas"], a:1},
+  {q:"¿Qué animales tienen metamorfosis?", o:["Insectos y anfibios","Mamíferos","Aves"], a:0},
+  {q:"¿Qué animales respiran por branquias?", o:["Peces","Anfibios adultos","Aves"], a:0},
+  {q:"¿Qué animales tienen aletas?", o:["Mamíferos terrestres","Peces","Aves"], a:1},
+  {q:"¿Qué peces tienen espinas óseas?", o:["Óseos","Cartilaginosos","Cefalópodos"], a:0},
+  {q:"¿Qué animales tienen seis patas?", o:["Arañas","Insectos","Reptiles"], a:1},
+  {q:"¿Qué animales tienen el cuerpo dividido en cabeza, tórax y abdomen?", o:["Reptiles","Insectos","Peces"], a:1},
+  {q:"¿Qué animales tienen dos antenas?", o:["Reptiles","Insectos","Aves"], a:1},
+  {q:"¿Qué grupo incluye tiburones y rayas?", o:["Óseos","Cartilaginosos","Gasterópodos"], a:1},
+  {q:"¿Qué animales suelen tener 4 patas y cola larga?", o:["Aves","Reptiles","Moluscos"], a:1},
+  {q:"¿Qué animales tienen tentáculos con ventosas?", o:["Cefalópodos","Bivalvos","Gasterópodos"], a:0},
+  {q:"¿Qué animales viven en el mar y algunos en agua dulce?", o:["Moluscos","Aves","Reptiles"], a:0},
+  {q:"¿Qué animales tienen un pico duro?", o:["Reptiles","Aves","Mamíferos"], a:1},
+  {q:"¿Qué aves tienen patas fuertes para correr?", o:["Corredoras","Rapaces","Pájaros"], a:0},
+  {q:"¿Qué aves se caracterizan por tener garras y pico afilado?", o:["Pájaros","Ánades","Rapaces"], a:2},
+  {q:"¿Qué animales tienen el cuerpo como una armadura?", o:["Reptiles","Insectos","Peces"], a:1},
+  {q:"¿Qué animales tienen patas articuladas?", o:["Insectos","Aves","Mamíferos"], a:0},
+  {q:"¿Qué moluscos tienen dos conchas?", o:["Bivalvos","Gasterópodos","Cefalópodos"], a:0},
+  {q:"¿Qué mamíferos son nocturnos y comen insectos?", o:["Murciélagos","Lobos","Osos"], a:0},
+  {q:"¿Qué animales usan un agujero para respirar en la cabeza?", o:["Delfines y ballenas","Tiburones","Aves"], a:0},
+  {q:"¿Qué animales vuelan protegidos por dos alas duras?", o:["Escarabajos","Moscas","Mariposas"], a:0},
+  {q:"¿Qué animales tienen cuerpo sin concha y piel desnuda?", o:["Anfibios","Reptiles","Moluscos"], a:0},
+  {q:"¿Qué animales pueden ser marinos o terrestres según la especie?", o:["Aves","Tortugas","Cefalópodos"], a:1},
+  {q:"¿Qué animales pueden saltar, reptar y nadar?", o:["Serpientes","Lagartos","Aves"], a:0},
+  {q:"¿Qué animales viven exclusivamente en el mar?", o:["Cefalópodos","Gasterópodos","Mamíferos terrestres"], a:0},
+  {q:"¿Qué animales tienen membranas en los pies para nadar?", o:["Patos","Gorriones","Águilas"], a:0},
+  {q:"¿Qué animales tienen cuatro alas iguales?", o:["Mariposas","Moscas","Mosquitos"], a:0},
+  {q:"¿Qué animales pasan de larva a adulto con metamorfosis?", o:["Insectos","Aves","Reptiles"], a:0},
+  {q:"¿Qué aves son los más numerosas?", o:["Corredoras","Rapaces","Pájaros"], a:2},
+  {q:"¿Qué animales tienen concha interna?", o:["Cefalópodos","Peces","Mamíferos"], a:0},
+  {q:"¿Qué animales tienen dos conchas unidas?", o:["Bivalvos","Gasterópodos","Cefalópodos"], a:0},
+  {q:"¿Qué animales son marinos y tienen tentáculos?", o:["Cefalópodos","Bivalvos","Reptiles"], a:0},
+  {q:"¿Qué animales son ovíparos y tienen escamas?", o:["Reptiles","Aves","Mamíferos"], a:0},
+  {q:"¿Qué animales respiran aire con pulmones y tienen plumas?", o:["Aves","Insectos","Anfibios"], a:0}
+];
+
+let current = 0;
+let score = 0;
+const quizDiv = document.getElementById("quiz");
+const scoreDiv = document.getElementById("score");
+
+// Función para leer texto en voz alta
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel(); // Cancelar cualquier síntesis en curso
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES'; // Español (España)
+  window.speechSynthesis.speak(utterance);
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+shuffleArray(questions);
+
+function showQuestion() {
+  const q = questions[current];
+  quizDiv.innerHTML = `<h3>${q.q}</h3><div class="options"></div>`;
+  //speak(q.q); // Leer la pregunta en voz alta
+  const optionsDiv = quizDiv.querySelector(".options");
+  q.o.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(index, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(index, btn) {
+  const q = questions[current];
+  const buttons = quizDiv.querySelectorAll(".option");
+  buttons.forEach(b => b.disabled = true);
+  if (index === q.a) {
+	speak("Correcto");
+    btn.classList.add("correct");
+    score++;
+  } else {
+	speak("Nooooooo Chaval!");
+    btn.classList.add("wrong");
+    buttons[q.a].classList.add("correct");
+  }
+  scoreDiv.textContent = `Puntos: ${score}/${current + 1}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    alert(`Juego terminado. Puntuación final: ${score}/${questions.length}. ¡Vamos a empezar otra vez!`);
+    current = 0;
+    shuffleArray(questions);
+    score = 0;
+    scoreDiv.textContent = "";
+    showQuestion();
+  }
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>

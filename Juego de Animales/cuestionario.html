@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Animales</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eaf6f6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    color: #008a8a;
+  }
+  .card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 500px;
+    padding: 20px;
+    margin: 10px 0;
+    text-align: center;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  button.option {
+    background: #f0f8f8;
+    border: 2px solid #008a8a;
+    border-radius: 5px;
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button.option:hover {
+    background: #c2f0f0;
+  }
+  .correct {
+    background: #a8e6a1 !important;
+  }
+  .wrong {
+    background: #f9b3b3 !important;
+  }
+  #next {
+    background: #008a8a;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  #score {
+    font-size: 20px;
+    color: #004c4c;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Juego de Animales</h1>
+<div id="quiz" class="card"></div>
+<div id="score"></div>
+<button id="next" onclick="nextQuestion()">Siguiente</button>
+
+<script>
+const questions = [
+  {q:"¿Qué animales nacen del vientre de la madre?", o:["Vivíparos","Ovíparos","Anfibios"], a:0},
+  {q:"¿Qué animales nacen de huevos?", o:["Vivíparos","Ovíparos","Mamíferos"], a:1},
+  {q:"¿Qué comen los animales carnívoros?", o:["Carne","Plantas","Todo"], a:0},
+  {q:"¿Qué animales tienen columna vertebral?", o:["Vertebrados","Invertebrados","Anfibios"], a:0},
+  {q:"¿Qué animales no tienen huesos?", o:["Vertebrados","Invertebrados","Mamíferos"], a:1},
+  {q:"La vaca es...", o:["Vivípara","Ovípara","Omnívora"], a:0},
+  {q:"La gallina es...", o:["Vivípara","Ovípara","Carnívora"], a:1},
+  {q:"El león es...", o:["Herbívoro","Carnívoro","Omnívoro"], a:1},
+  {q:"El ser humano es...", o:["Omnívoro","Vivíparo","Herbívoro"], a:0},
+  {q:"¿Qué animal puede vivir en agua y tierra?", o:["Anfibio","Reptil","Ave"], a:0},
+  {q:"La rana es un...", o:["Anfibio","Pez","Reptil"], a:0},
+  {q:"Los insectos son...", o:["Vertebrados","Invertebrados","Vivíparos"], a:1},
+  {q:"El pez es...", o:["Vertebrado","Invertebrado","Anfibio"], a:0},
+  {q:"Los anfibios ponen...", o:["Huevos","Crías vivas","Leche"], a:0},
+  {q:"La araña es un...", o:["Vertebrado","Invertebrado","Anfibio"], a:1},
+  {q:"Los mamíferos alimentan a sus crías con...", o:["Leche","Huevos","Plantas"], a:0},
+  {q:"Los mamíferos son...", o:["Ovíparos","Vivíparos","Anfibios"], a:1},
+  {q:"El delfín es...", o:["Pez","Mamífero","Reptil"], a:1},
+  {q:"El cocodrilo es...", o:["Ave","Reptil","Anfibio"], a:1},
+  {q:"La mariposa es...", o:["Vertebrado","Invertebrado","Mamífero"], a:1},
+  {q:"El perro es...", o:["Mamífero","Reptil","Ave"], a:0},
+  {q:"El pato es...", o:["Ovíparo","Vivíparo","Mamífero"], a:0},
+  {q:"Los vertebrados tienen...", o:["Huesos","Alas","Pico"], a:0},
+  {q:"Los invertebrados no tienen...", o:["Huesos","Pelo","Plumas"], a:0},
+  {q:"Los anfibios son...", o:["Ovíparos","Vivíparos","Herbívoros"], a:0},
+  {q:"El tiburón puede ser...", o:["Solo ovíparo","Vivíparo o ovíparo","Solo vivíparo"], a:1},
+  {q:"Los leones son...", o:["Omnívoros","Herbívoros","Carnívoros"], a:2},
+  {q:"El conejo es...", o:["Herbívoro","Carnívoro","Omnívoro"], a:0},
+  {q:"Los insectos tienen...", o:["Columna vertebral","Patas","Espinas dorsales"], a:1},
+  {q:"Los peces viven en...", o:["El agua","La tierra","El aire"], a:0}
+];
+
+let current = 0;
+let score = 0;
+const quizDiv = document.getElementById("quiz");
+const scoreDiv = document.getElementById("score");
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+shuffleArray(questions);
+
+function showQuestion() {
+  const q = questions[current];
+  quizDiv.innerHTML = `<h3>${q.q}</h3><div class="options"></div>`;
+  const optionsDiv = quizDiv.querySelector(".options");
+  q.o.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(index, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(index, btn) {
+  const q = questions[current];
+  const buttons = quizDiv.querySelectorAll(".option");
+  buttons.forEach(b => b.disabled = true);
+  if (index === q.a) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    buttons[q.a].classList.add("correct");
+  }
+  scoreDiv.textContent = `Puntos: ${score}/${current + 1}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    current = 0;
+    shuffleArray(questions);
+    score = 0;
+    scoreDiv.textContent = "Nuevo intento, ¡vamos otra vez!";
+    showQuestion();
+  }
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
